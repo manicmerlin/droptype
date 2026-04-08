@@ -58,7 +58,10 @@ class PresetManager: ObservableObject {
   }
 
   // Pro check: free tier limited to 1 preset
+  // Set by host app based on StoreKit entitlements
+  var isPro: Bool = false
+
   var canAddPreset: Bool {
-    return StoreManager.shared.isPro || presets.count < 1
+    return isPro || presets.count < 1
   }
 }

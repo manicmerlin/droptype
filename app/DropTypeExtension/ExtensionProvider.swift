@@ -4,6 +4,7 @@ import SwiftUI
 // FCP Workflow Extension entry point
 // Conforms to the Professional Video Applications Workflow Extension protocol
 
+@MainActor
 class ExtensionProvider: NSObject {
 
   // The SwiftUI view wrapped for AppKit presentation

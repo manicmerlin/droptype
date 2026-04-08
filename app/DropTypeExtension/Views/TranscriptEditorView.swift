@@ -8,7 +8,7 @@ struct TranscriptEditorView: View {
   @State private var editingWordID: UUID?
   @State private var editText: String = ""
 
-  private let translationService = TranslationService()
+  private nonisolated(unsafe) let translationService = TranslationService()
   @State private var isTranslating = false
 
   var body: some View {
