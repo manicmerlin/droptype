@@ -1,0 +1,28 @@
+name: Build DropType
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Select Xcode
+        run: sudo xcode-select -switch /Applications/Xcode_16.2.app
+      - name: Build
+        run: |
+          xcodebuild clean build \
+            -project app/DropType.xcodeproj \
+            -scheme DropType \
+            -configuration Debug \
+            CODE_SIGNING_ALLOWED=NO
+      - name: Test
+        run: |
+          xcodebuild test \
+            -project app/DropType.xcodeproj \
+            -scheme DropTypeTests \
+            -destination 'platform=macOS'

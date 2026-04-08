@@ -1,0 +1,1118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DropType — Branded AI Captions for Final Cut Pro</title>
+  <meta name="description" content="DropType is the Final Cut Pro caption extension that transcribes your audio on-device and drops branded, word-synced animated captions into your timeline in 60 seconds." />
+  <meta property="og:title" content="DropType — Branded AI Captions for Final Cut Pro" />
+  <meta property="og:description" content="Drop branded, word-synced captions into Final Cut Pro. In one click. Your font. Your colors. Every video." />
+  <meta property="og:image" content="/og.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" href="/favicon.ico" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;700;900&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --pink: #ed318e;
+      --pink-dim: rgba(237,49,142,0.15);
+      --pink-glow: rgba(237,49,142,0.08);
+      --black: #050505;
+      --surface: #0f0f0f;
+      --surface2: #181818;
+      --border: rgba(255,255,255,0.08);
+      --text: #ffffff;
+      --text-muted: rgba(255,255,255,0.45);
+      --text-dim: rgba(255,255,255,0.25);
+      --mono: 'DM Mono', monospace;
+      --display: 'Montserrat', sans-serif;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--black);
+      color: var(--text);
+      font-family: var(--display);
+      font-size: 16px;
+      line-height: 1.6;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ─── NAV ─── */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 40px;
+      height: 64px;
+      background: rgba(5,5,5,0.85);
+      backdrop-filter: blur(20px);
+      border-bottom: 0.5px solid var(--border);
+    }
+
+    .nav-logo {
+      font-weight: 900;
+      font-size: 20px;
+      letter-spacing: -1px;
+      text-transform: uppercase;
+      text-decoration: none;
+      color: var(--text);
+    }
+    .nav-logo span { color: var(--pink); }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 32px;
+      list-style: none;
+    }
+    .nav-links a {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-muted);
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+    .nav-links a:hover { color: var(--text); }
+
+    .nav-cta {
+      background: var(--pink) !important;
+      color: var(--text) !important;
+      padding: 8px 20px !important;
+      border-radius: 8px !important;
+      font-weight: 700 !important;
+      transition: opacity 0.2s !important;
+    }
+    .nav-cta:hover { opacity: 0.88 !important; }
+
+    /* ─── HERO ─── */
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 120px 40px 80px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero::before {
+      content: '';
+      position: absolute;
+      top: -200px; left: 50%;
+      transform: translateX(-50%);
+      width: 800px; height: 800px;
+      background: radial-gradient(circle, rgba(237,49,142,0.12) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--pink-dim);
+      border: 0.5px solid rgba(237,49,142,0.3);
+      border-radius: 100px;
+      padding: 6px 16px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--pink);
+      letter-spacing: 0.05em;
+      margin-bottom: 32px;
+      animation: fadeUp 0.6s ease both;
+    }
+    .hero-badge-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--pink); }
+
+    .hero-headline {
+      font-size: clamp(48px, 8vw, 100px);
+      font-weight: 900;
+      letter-spacing: -3px;
+      text-transform: uppercase;
+      line-height: 0.95;
+      max-width: 1000px;
+      animation: fadeUp 0.6s 0.1s ease both;
+    }
+    .hero-headline .pink { color: var(--pink); }
+
+    .hero-sub {
+      font-size: 18px;
+      font-weight: 400;
+      color: var(--text-muted);
+      max-width: 520px;
+      margin: 28px auto 0;
+      line-height: 1.65;
+      animation: fadeUp 0.6s 0.2s ease both;
+    }
+
+    .hero-actions {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-top: 44px;
+      animation: fadeUp 0.6s 0.3s ease both;
+    }
+
+    .btn-primary {
+      background: var(--pink);
+      color: #fff;
+      padding: 14px 32px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 15px;
+      text-decoration: none;
+      transition: opacity 0.2s, transform 0.2s;
+      font-family: var(--display);
+    }
+    .btn-primary:hover { opacity: 0.88; transform: translateY(-1px); }
+
+    .btn-secondary {
+      color: var(--text-muted);
+      font-size: 14px;
+      font-weight: 500;
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: color 0.2s;
+    }
+    .btn-secondary:hover { color: var(--text); }
+
+    .hero-note {
+      font-size: 12px;
+      color: var(--text-dim);
+      margin-top: 16px;
+      font-family: var(--mono);
+      animation: fadeUp 0.6s 0.4s ease both;
+    }
+
+    /* ─── DEMO PREVIEW ─── */
+    .demo-section {
+      padding: 0 40px 120px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .phone-demo {
+      position: relative;
+      width: 280px;
+    }
+
+    .phone-shell {
+      background: #1a1a1a;
+      border: 1.5px solid #333;
+      border-radius: 40px;
+      padding: 12px;
+    }
+
+    .phone-screen {
+      background: #000;
+      border-radius: 30px;
+      aspect-ratio: 9/16;
+      overflow: hidden;
+      position: relative;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    .phone-video-bg {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(160deg, #0d0d0d 0%, #1a0a12 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .phone-scene-text {
+      font-size: 10px;
+      color: rgba(255,255,255,0.06);
+      text-align: center;
+      font-family: var(--mono);
+      line-height: 2;
+    }
+
+    .phone-caption-zone {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      padding: 0 16px 48px;
+      text-align: center;
+    }
+
+    .caption-word {
+      display: inline-block;
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 900;
+      font-size: 30px;
+      text-transform: uppercase;
+      letter-spacing: -1px;
+      color: #fff;
+      margin: 0 3px;
+      transition: color 0.1s, transform 0.1s;
+    }
+    .caption-word.active {
+      color: var(--pink);
+      transform: scale(1.08);
+    }
+
+    @keyframes wordPop {
+      0% { transform: scale(0.85); opacity: 0; }
+      60% { transform: scale(1.12); }
+      100% { transform: scale(1.08); opacity: 1; }
+    }
+    .caption-word.pop { animation: wordPop 0.15s ease forwards; }
+
+    /* ─── SECTION BASE ─── */
+    section { padding: 120px 40px; }
+
+    .section-label {
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--pink);
+      margin-bottom: 16px;
+      display: block;
+    }
+
+    .section-headline {
+      font-size: clamp(36px, 5vw, 60px);
+      font-weight: 900;
+      letter-spacing: -2px;
+      text-transform: uppercase;
+      line-height: 1;
+    }
+    .section-headline .pink { color: var(--pink); }
+
+    .section-body {
+      font-size: 17px;
+      color: var(--text-muted);
+      line-height: 1.7;
+      max-width: 560px;
+    }
+
+    /* ─── PROBLEM SECTION ─── */
+    .problem {
+      background: var(--surface);
+      border-top: 0.5px solid var(--border);
+      border-bottom: 0.5px solid var(--border);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 80px;
+      align-items: center;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .before-after {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .ba-card {
+      background: var(--surface2);
+      border: 0.5px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    .ba-label {
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      padding: 10px 14px;
+      border-bottom: 0.5px solid var(--border);
+    }
+    .ba-label.bad { color: rgba(255,255,255,0.3); }
+    .ba-label.good { color: var(--pink); }
+
+    .ba-preview {
+      padding: 20px 14px 24px;
+      min-height: 120px;
+      display: flex;
+      align-items: flex-end;
+    }
+
+    .old-caption {
+      background: rgba(0,0,0,0.85);
+      color: #fff;
+      font-size: 12px;
+      padding: 6px 10px;
+      width: 100%;
+      text-align: center;
+    }
+
+    .new-caption {
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 900;
+      font-size: 16px;
+      text-transform: uppercase;
+      letter-spacing: -0.5px;
+      text-align: center;
+      width: 100%;
+    }
+    .new-caption .w-active { color: var(--pink); }
+    .new-caption .w-inactive { color: #fff; }
+
+    /* ─── FEATURES GRID ─── */
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1px;
+      background: var(--border);
+      border: 0.5px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      margin-top: 64px;
+    }
+
+    .feature-card {
+      background: var(--surface);
+      padding: 40px 36px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      transition: background 0.2s;
+    }
+    .feature-card:hover { background: var(--surface2); }
+
+    .feature-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      background: var(--pink-dim);
+      border: 0.5px solid rgba(237,49,142,0.2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+    }
+
+    .feature-title {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+    }
+
+    .feature-desc {
+      font-size: 14px;
+      color: var(--text-muted);
+      line-height: 1.6;
+    }
+
+    /* ─── HOW IT WORKS ─── */
+    .how-it-works {
+      max-width: 900px;
+      margin: 0 auto;
+      text-align: center;
+    }
+
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 40px;
+      margin-top: 64px;
+    }
+
+    .step {
+      position: relative;
+      padding-top: 24px;
+    }
+
+    .step-num {
+      font-size: 11px;
+      font-weight: 500;
+      font-family: var(--mono);
+      color: var(--pink);
+      letter-spacing: 0.1em;
+      margin-bottom: 16px;
+      display: block;
+    }
+
+    .step-title {
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+      margin-bottom: 10px;
+    }
+
+    .step-desc {
+      font-size: 14px;
+      color: var(--text-muted);
+      line-height: 1.6;
+    }
+
+    .step-connector {
+      position: absolute;
+      top: 36px;
+      right: -20px;
+      width: 40px;
+      height: 1px;
+      background: var(--border);
+    }
+    .step:last-child .step-connector { display: none; }
+
+    /* ─── FONT SHOWCASE ─── */
+    .font-showcase {
+      background: var(--surface);
+      border-top: 0.5px solid var(--border);
+      border-bottom: 0.5px solid var(--border);
+    }
+
+    .font-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-top: 48px;
+    }
+
+    .font-card {
+      background: var(--surface2);
+      border: 0.5px solid var(--border);
+      border-radius: 10px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .font-preview {
+      font-size: 22px;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: -1px;
+      color: var(--text);
+    }
+    .font-preview.active-word { color: var(--pink); }
+
+    .font-name {
+      font-size: 11px;
+      font-family: var(--mono);
+      color: var(--text-dim);
+    }
+
+    /* ─── PRICING ─── */
+    .pricing-section { text-align: center; }
+
+    .pricing-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1px;
+      background: var(--border);
+      border: 0.5px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      margin-top: 64px;
+      max-width: 900px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    .price-card {
+      background: var(--surface);
+      padding: 40px 32px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .price-card.featured { background: var(--surface2); }
+
+    .price-tier {
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+    .price-tier.pink { color: var(--pink); }
+
+    .price-amount {
+      font-size: 48px;
+      font-weight: 900;
+      letter-spacing: -2px;
+      line-height: 1;
+      margin: 8px 0 4px;
+    }
+
+    .price-note {
+      font-size: 12px;
+      color: var(--text-dim);
+      font-family: var(--mono);
+      margin-bottom: 24px;
+    }
+
+    .price-features {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      text-align: left;
+      margin-top: auto;
+    }
+
+    .price-features li {
+      font-size: 13px;
+      color: var(--text-muted);
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+    }
+
+    .price-features li::before {
+      content: '—';
+      color: var(--pink);
+      flex-shrink: 0;
+      font-weight: 700;
+    }
+
+    .price-cta {
+      display: block;
+      margin-top: 32px;
+      padding: 12px 24px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 14px;
+      text-align: center;
+      text-decoration: none;
+      transition: all 0.2s;
+      font-family: var(--display);
+    }
+    .price-cta.outline {
+      border: 0.5px solid var(--border);
+      color: var(--text-muted);
+    }
+    .price-cta.outline:hover { border-color: var(--text-muted); color: var(--text); }
+    .price-cta.solid {
+      background: var(--pink);
+      color: #fff;
+    }
+    .price-cta.solid:hover { opacity: 0.88; }
+
+    /* ─── SOCIAL PROOF ─── */
+    .testimonials {
+      background: var(--surface);
+      border-top: 0.5px solid var(--border);
+      border-bottom: 0.5px solid var(--border);
+    }
+
+    .testi-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1px;
+      background: var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      margin-top: 48px;
+    }
+
+    .testi-card {
+      background: var(--surface);
+      padding: 32px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .testi-quote {
+      font-size: 15px;
+      color: var(--text);
+      line-height: 1.6;
+      font-style: italic;
+    }
+
+    .testi-author {
+      font-size: 12px;
+      font-family: var(--mono);
+      color: var(--text-dim);
+    }
+
+    .testi-stars { color: var(--pink); font-size: 12px; letter-spacing: 2px; }
+
+    /* ─── SPEC SECTION ─── */
+    .spec-section {
+      max-width: 800px;
+      margin: 0 auto;
+      text-align: center;
+    }
+
+    .spec-table {
+      background: var(--surface);
+      border: 0.5px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      margin-top: 48px;
+      text-align: left;
+    }
+
+    .spec-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 24px;
+      border-bottom: 0.5px solid var(--border);
+      font-size: 13px;
+    }
+    .spec-row:last-child { border-bottom: none; }
+    .spec-key { color: var(--text-muted); }
+    .spec-val { font-weight: 500; color: var(--text); font-family: var(--mono); font-size: 12px; }
+    .spec-val.pink { color: var(--pink); }
+
+    /* ─── CTA BANNER ─── */
+    .cta-banner {
+      text-align: center;
+      padding: 120px 40px;
+      position: relative;
+      overflow: hidden;
+    }
+    .cta-banner::before {
+      content: '';
+      position: absolute;
+      bottom: -100px; left: 50%;
+      transform: translateX(-50%);
+      width: 600px; height: 600px;
+      background: radial-gradient(circle, rgba(237,49,142,0.1) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .cta-headline {
+      font-size: clamp(40px, 6vw, 80px);
+      font-weight: 900;
+      letter-spacing: -2px;
+      text-transform: uppercase;
+      line-height: 1;
+      max-width: 700px;
+      margin: 0 auto 32px;
+    }
+    .cta-headline .pink { color: var(--pink); }
+
+    /* ─── FOOTER ─── */
+    footer {
+      border-top: 0.5px solid var(--border);
+      padding: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .footer-logo {
+      font-weight: 900;
+      font-size: 16px;
+      letter-spacing: -0.5px;
+      text-transform: uppercase;
+      color: var(--text);
+      text-decoration: none;
+    }
+    .footer-logo span { color: var(--pink); }
+
+    .footer-links {
+      display: flex;
+      gap: 24px;
+      list-style: none;
+    }
+    .footer-links a {
+      font-size: 12px;
+      color: var(--text-dim);
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+    .footer-links a:hover { color: var(--text); }
+
+    .footer-copy {
+      font-size: 12px;
+      color: var(--text-dim);
+      font-family: var(--mono);
+    }
+
+    /* ─── ANIMATIONS ─── */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .reveal {
+      opacity: 0;
+      transform: translateY(32px);
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ─── RESPONSIVE ─── */
+    @media (max-width: 768px) {
+      nav { padding: 0 20px; }
+      .nav-links { display: none; }
+      section { padding: 80px 20px; }
+      .hero { padding: 100px 20px 60px; }
+      .hero-headline { letter-spacing: -2px; }
+      .problem { grid-template-columns: 1fr; gap: 40px; }
+      .features-grid { grid-template-columns: 1fr; }
+      .steps { grid-template-columns: 1fr; gap: 32px; }
+      .font-grid { grid-template-columns: 1fr 1fr; }
+      .pricing-grid { grid-template-columns: 1fr; }
+      .testi-grid { grid-template-columns: 1fr; }
+      footer { flex-direction: column; gap: 24px; text-align: center; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAV -->
+  <nav>
+    <a href="/" class="nav-logo"><span>Drop</span>Type</a>
+    <ul class="nav-links">
+      <li><a href="#features">Features</a></li>
+      <li><a href="#how-it-works">How it works</a></li>
+      <li><a href="#pricing">Pricing</a></li>
+      <li><a href="#download" class="nav-cta">Download Free</a></li>
+    </ul>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-badge">
+      <div class="hero-badge-dot"></div>
+      Now available for Final Cut Pro
+    </div>
+    <h1 class="hero-headline">
+      Your Words.<br /><span class="pink">Dropped</span><br />Perfectly.
+    </h1>
+    <p class="hero-sub">
+      Branded, word-synced animated captions — dropped directly into your Final Cut Pro timeline. In 60 seconds. Your font. Your colors. Every video.
+    </p>
+    <div class="hero-actions">
+      <a href="#download" class="btn-primary">Download Free →</a>
+      <a href="#demo" class="btn-secondary">See it in action ↓</a>
+    </div>
+    <p class="hero-note">macOS 13+ · Apple Silicon + Intel · No subscription</p>
+  </section>
+
+  <!-- PHONE DEMO -->
+  <div class="demo-section" id="demo">
+    <div class="phone-demo">
+      <div class="phone-shell">
+        <div class="phone-screen">
+          <div class="phone-video-bg">
+            <div class="phone-scene-text">DROPTYPE<br>PREVIEW<br>▶ 0:04</div>
+          </div>
+          <div class="phone-caption-zone">
+            <div id="demoLine"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PROBLEM / SOLUTION -->
+  <section style="padding: 120px 40px; background: var(--surface); border-top: 0.5px solid var(--border); border-bottom: 0.5px solid var(--border);">
+    <div style="max-width:1100px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;gap:80px;align-items:center;">
+      <div class="reveal">
+        <span class="section-label">The problem</span>
+        <h2 class="section-headline">FCP's default captions are<br /><span class="pink">holding you back.</span></h2>
+        <p class="section-body" style="margin-top:24px;">
+          That locked black bar. The fixed font. No animation. No brand colors. The same look as every accessibility caption from 2008. Your content deserves better — and so does your audience.
+        </p>
+      </div>
+      <div class="before-after reveal">
+        <div class="ba-card">
+          <div class="ba-label bad">Before DropType</div>
+          <div class="ba-preview">
+            <div class="old-caption">This is what captions looked like in 2008.</div>
+          </div>
+        </div>
+        <div class="ba-card">
+          <div class="ba-label good">After DropType</div>
+          <div class="ba-preview" style="background:#0d0d0d;align-items:flex-end;padding-bottom:16px;">
+            <div class="new-caption">
+              <span class="w-inactive">DROP</span> <span class="w-active">TYPE</span> <span class="w-inactive">IN.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FEATURES -->
+  <section id="features" style="max-width:1200px;margin:0 auto;">
+    <div class="reveal" style="text-align:center;">
+      <span class="section-label">What it does</span>
+      <h2 class="section-headline">Everything your captions<br /><span class="pink">should have been.</span></h2>
+    </div>
+    <div class="features-grid reveal" style="margin-top:64px;">
+      <div class="feature-card">
+        <div class="feature-icon">⚡</div>
+        <div class="feature-title">60-Second Workflow</div>
+        <div class="feature-desc">Drop your clip in. DropType transcribes on your Mac, syncs every word to the exact frame, and injects styled titles directly into your FCP timeline. No exporting. No app-switching.</div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🎨</div>
+        <div class="feature-title">Brand Presets</div>
+        <div class="feature-desc">Save your colors, your font, and your caption style once. Apply it to every video you'll ever make. Every piece of content you publish looks like it came from the same studio.</div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🔤</div>
+        <div class="feature-title">Custom Fonts</div>
+        <div class="feature-desc">Load any font from your Mac — system fonts, Adobe Fonts, or fonts you've licensed. If it lives on your Mac, DropType can use it. Full character support.</div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🌐</div>
+        <div class="feature-title">Built-In Translator</div>
+        <div class="feature-desc">Transcribe in English, translate to Spanish, Portuguese, French, or any of 40+ supported languages instantly. One click to localize your entire video caption track.</div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🔒</div>
+        <div class="feature-title">100% On-Device</div>
+        <div class="feature-desc">Powered by WhisperKit on Apple Silicon. Your audio never leaves your Mac. No cloud. No internet required. Works in a venue, on a plane, anywhere you edit.</div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">✂️</div>
+        <div class="feature-title">Native FCP Extension</div>
+        <div class="feature-desc">Lives inside Final Cut Pro as a Workflow Extension — not a separate app. One click to open, one click to drop captions into your timeline via FCPXML.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- HOW IT WORKS -->
+  <section id="how-it-works" style="background:var(--surface);border-top:0.5px solid var(--border);border-bottom:0.5px solid var(--border);">
+    <div class="how-it-works">
+      <div class="reveal" style="text-align:center;">
+        <span class="section-label">How it works</span>
+        <h2 class="section-headline">Three steps.<br /><span class="pink">Sixty seconds.</span></h2>
+      </div>
+      <div class="steps reveal">
+        <div class="step">
+          <div class="step-connector"></div>
+          <span class="step-num">01 — Open</span>
+          <div class="step-title">Open DropType in FCP</div>
+          <div class="step-desc">Click the Extensions button in Final Cut Pro. DropType opens as a panel alongside your timeline.</div>
+        </div>
+        <div class="step">
+          <div class="step-connector"></div>
+          <span class="step-num">02 — Transcribe</span>
+          <div class="step-title">Transcribe your clip</div>
+          <div class="step-desc">Hit transcribe. WhisperKit runs on your Mac and returns word-level timestamps in seconds. Correct any errors in the text editor.</div>
+        </div>
+        <div class="step">
+          <span class="step-num">03 — Drop</span>
+          <div class="step-title">Drop into timeline</div>
+          <div class="step-desc">Pick your style and preset. Hit Drop. Your branded animated captions appear directly in your FCP timeline, word-synced to the frame.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FONT SECTION -->
+  <section class="font-showcase">
+    <div style="max-width:1100px;margin:0 auto;" class="reveal">
+      <span class="section-label">Any font. Any brand.</span>
+      <h2 class="section-headline">Load any font<br />on your Mac.</h2>
+      <p class="section-body" style="margin-top:24px;">Every font installed on your system is available inside DropType. Licensed fonts, Adobe Fonts, system fonts — load it once and it's available in every preset.</p>
+      <div class="font-grid">
+        <div class="font-card">
+          <div class="font-preview" style="font-family:'Montserrat',sans-serif;font-weight:900;">DROP<span style="color:var(--pink);">TYPE</span></div>
+          <div class="font-name">Montserrat Black</div>
+        </div>
+        <div class="font-card">
+          <div class="font-preview" style="font-family:Georgia,serif;font-weight:700;font-style:italic;">Drop<span style="color:var(--pink);">Type</span></div>
+          <div class="font-name">Georgia Bold Italic</div>
+        </div>
+        <div class="font-card">
+          <div class="font-preview" style="font-family:'Courier New',monospace;font-weight:700;">DROP<span style="color:var(--pink);">TYPE</span></div>
+          <div class="font-name">Courier Bold</div>
+        </div>
+        <div class="font-card">
+          <div class="font-preview" style="font-family:'Arial Black',sans-serif;font-weight:900;">DROP<span style="color:var(--pink);">TYPE</span></div>
+          <div class="font-name">Arial Black</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PRICING -->
+  <section id="pricing" class="pricing-section">
+    <div class="reveal">
+      <span class="section-label">Pricing</span>
+      <h2 class="section-headline">Buy once.<br /><span class="pink">Drop forever.</span></h2>
+      <p class="section-body" style="margin: 16px auto 0; text-align:center;">No subscription. No usage caps. No cloud fees. One price, yours forever.</p>
+    </div>
+    <div class="pricing-grid reveal">
+      <div class="price-card">
+        <div class="price-tier">Free</div>
+        <div class="price-amount">$0</div>
+        <div class="price-note">No credit card needed</div>
+        <ul class="price-features">
+          <li>3 exports per month</li>
+          <li>Watermark on export</li>
+          <li>Highlight style only</li>
+          <li>1 saved preset</li>
+          <li>English transcription</li>
+        </ul>
+        <a href="#download" class="price-cta outline">Download Free</a>
+      </div>
+      <div class="price-card featured">
+        <div class="price-tier pink">Pro — Most Popular</div>
+        <div class="price-amount" style="color:var(--pink);">$29</div>
+        <div class="price-note">One-time purchase</div>
+        <ul class="price-features">
+          <li>Unlimited exports</li>
+          <li>No watermark</li>
+          <li>All 3 caption styles</li>
+          <li>5 saved brand presets</li>
+          <li>Custom fonts</li>
+          <li>English + Spanish</li>
+        </ul>
+        <a href="#download" class="price-cta solid">Get Pro →</a>
+      </div>
+      <div class="price-card">
+        <div class="price-tier">Studio</div>
+        <div class="price-amount">$79</div>
+        <div class="price-note">One-time · Agency license</div>
+        <ul class="price-features">
+          <li>Everything in Pro</li>
+          <li>Unlimited presets</li>
+          <li>40+ language translation</li>
+          <li>Batch processing</li>
+          <li>Priority support</li>
+          <li>Future updates included</li>
+        </ul>
+        <a href="#download" class="price-cta outline">Get Studio</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- TESTIMONIALS -->
+  <section class="testimonials">
+    <div style="max-width:1100px;margin:0 auto;" class="reveal">
+      <span class="section-label">From the community</span>
+      <h2 class="section-headline">Editors who<br /><span class="pink">made the switch.</span></h2>
+      <div class="testi-grid">
+        <div class="testi-card">
+          <div class="testi-stars">★★★★★</div>
+          <div class="testi-quote">"I used to spend 45 minutes per video on captions. Now it's 90 seconds. The brand preset saves everything — colors, font, position — and I never touch it again."</div>
+          <div class="testi-author">@creator — FCP Editor, Social Media Manager</div>
+        </div>
+        <div class="testi-card">
+          <div class="testi-stars">★★★★★</div>
+          <div class="testi-quote">"First caption tool that actually stays inside Final Cut Pro. No CapCut, no export loops, no roundtripping. Just captions in my timeline where they belong."</div>
+          <div class="testi-author">@fcpeditor — YouTube Creator, 50K subs</div>
+        </div>
+        <div class="testi-card">
+          <div class="testi-stars">★★★★★</div>
+          <div class="testi-quote">"The translator is a game changer. We publish in English and Spanish simultaneously now. Same video, one click, two caption tracks ready to go."</div>
+          <div class="testi-author">@bilingual_content — Bilingual Creator</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SPEC SHEET -->
+  <section id="specs" style="max-width:680px;margin:0 auto;text-align:center;">
+    <div class="reveal">
+      <span class="section-label">Technical specs</span>
+      <h2 class="section-headline">Built for<br /><span class="pink">professionals.</span></h2>
+    </div>
+    <div class="spec-table reveal">
+      <div class="spec-row"><span class="spec-key">Platform</span><span class="spec-val">macOS 13+ (Ventura and later)</span></div>
+      <div class="spec-row"><span class="spec-key">FCP Compatibility</span><span class="spec-val">Final Cut Pro 10.6.5+</span></div>
+      <div class="spec-row"><span class="spec-key">Processor</span><span class="spec-val">Apple Silicon + Intel</span></div>
+      <div class="spec-row"><span class="spec-key">Transcription Engine</span><span class="spec-val pink">WhisperKit (on-device)</span></div>
+      <div class="spec-row"><span class="spec-key">Languages</span><span class="spec-val">40+ via Apple Translation</span></div>
+      <div class="spec-row"><span class="spec-key">Export Format</span><span class="spec-val">FCPXML (v1.10+)</span></div>
+      <div class="spec-row"><span class="spec-key">Data policy</span><span class="spec-val pink">Audio never leaves your Mac</span></div>
+      <div class="spec-row"><span class="spec-key">Distribution</span><span class="spec-val">Mac App Store</span></div>
+    </div>
+  </section>
+
+  <!-- CTA BANNER -->
+  <section class="cta-banner" id="download">
+    <h2 class="cta-headline reveal">
+      Stop looking like<br /><span class="pink">everyone else.</span>
+    </h2>
+    <div class="reveal" style="display:flex;align-items:center;justify-content:center;gap:16px;margin-top:8px;">
+      <a href="#" class="btn-primary" style="font-size:17px;padding:16px 40px;">Download Free →</a>
+    </div>
+    <p class="hero-note reveal" style="margin-top:20px;">Mac App Store · macOS 13+ · No subscription</p>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <a href="/" class="footer-logo"><span>Drop</span>Type</a>
+    <ul class="footer-links">
+      <li><a href="/privacy">Privacy</a></li>
+      <li><a href="/terms">Terms</a></li>
+      <li><a href="mailto:hello@droptype.app">Contact</a></li>
+    </ul>
+    <div class="footer-copy">© 2026 DropType. All rights reserved.</div>
+  </footer>
+
+  <script>
+    // Reveal on scroll
+    const reveals = document.querySelectorAll('.reveal');
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); observer.unobserve(e.target); } });
+    }, { threshold: 0.1 });
+    reveals.forEach(r => observer.observe(r));
+
+    // Phone demo animation
+    const phrases = [
+      ['DROP','YOUR','TYPE'],
+      ['BRAND','EVERY','FRAME'],
+      ['SIXTY','SECOND','CAPTIONS'],
+      ['YOUR','FONT','HERE'],
+    ];
+    let phraseIdx = 0;
+    let wordIdx = 0;
+    let playing = false;
+
+    function renderPhrase(pi) {
+      const line = document.getElementById('demoLine');
+      line.innerHTML = '';
+      phrases[pi].forEach((w, i) => {
+        const span = document.createElement('span');
+        span.className = 'caption-word';
+        span.id = 'dw' + i;
+        span.textContent = w;
+        line.appendChild(span);
+        if (i < phrases[pi].length - 1) line.appendChild(document.createTextNode(' '));
+      });
+    }
+
+    function runDemo() {
+      renderPhrase(phraseIdx);
+      wordIdx = 0;
+      const len = phrases[phraseIdx].length;
+      const activate = () => {
+        document.querySelectorAll('.caption-word').forEach(w => w.classList.remove('active','pop'));
+        const el = document.getElementById('dw' + wordIdx);
+        if (el) { el.classList.add('active','pop'); }
+        wordIdx++;
+        if (wordIdx < len) {
+          setTimeout(activate, 450);
+        } else {
+          setTimeout(() => {
+            phraseIdx = (phraseIdx + 1) % phrases.length;
+            runDemo();
+          }, 1200);
+        }
+      };
+      setTimeout(activate, 400);
+    }
+
+    runDemo();
+  </script>
+</body>
+</html>

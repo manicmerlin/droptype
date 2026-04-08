@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Privacy Policy — DropType</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;700;900&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --pink: #ed318e;
+      --black: #050505;
+      --surface: #0f0f0f;
+      --border: rgba(255,255,255,0.08);
+      --text: #ffffff;
+      --text-muted: rgba(255,255,255,0.45);
+      --mono: 'DM Mono', monospace;
+      --display: 'Montserrat', sans-serif;
+    }
+    body {
+      background: var(--black);
+      color: var(--text);
+      font-family: var(--display);
+      font-size: 16px;
+      line-height: 1.7;
+      -webkit-font-smoothing: antialiased;
+    }
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 40px; height: 64px;
+      background: rgba(5,5,5,0.85); backdrop-filter: blur(20px);
+      border-bottom: 0.5px solid var(--border);
+    }
+    .nav-logo {
+      font-weight: 900; font-size: 20px; letter-spacing: -1px;
+      text-transform: uppercase; text-decoration: none; color: var(--text);
+    }
+    .nav-logo span { color: var(--pink); }
+    .content {
+      max-width: 680px; margin: 0 auto;
+      padding: 120px 40px 80px;
+    }
+    h1 {
+      font-size: 40px; font-weight: 900; letter-spacing: -2px;
+      text-transform: uppercase; margin-bottom: 8px;
+    }
+    h1 .pink { color: var(--pink); }
+    .updated {
+      font-size: 12px; font-family: var(--mono);
+      color: var(--text-muted); margin-bottom: 48px;
+    }
+    h2 {
+      font-size: 18px; font-weight: 700; letter-spacing: -0.5px;
+      margin: 40px 0 12px;
+    }
+    p, li {
+      color: var(--text-muted); font-size: 15px; line-height: 1.7;
+      margin-bottom: 16px;
+    }
+    ul { padding-left: 20px; }
+    li { margin-bottom: 8px; }
+    a { color: var(--pink); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    footer {
+      border-top: 0.5px solid var(--border);
+      padding: 40px; text-align: center;
+    }
+    .footer-copy {
+      font-size: 12px; color: rgba(255,255,255,0.25);
+      font-family: var(--mono);
+    }
+  </style>
+</head>
+<body>
+  <nav>
+    <a href="/" class="nav-logo"><span>Drop</span>Type</a>
+  </nav>
+
+  <div class="content">
+    <h1>Privacy <span class="pink">Policy</span></h1>
+    <p class="updated">Last updated: April 2026</p>
+
+    <h2>Your data stays on your Mac.</h2>
+    <p>DropType is built with privacy as a core principle. All audio transcription is performed on-device using WhisperKit. Your audio files, transcripts, and caption data never leave your computer.</p>
+
+    <h2>What we collect</h2>
+    <p>Nothing. DropType does not collect, transmit, or store any personal data, usage analytics, or telemetry. There are no accounts, no logins, and no cloud services.</p>
+
+    <h2>On-device processing</h2>
+    <ul>
+      <li>Audio transcription runs entirely on your Mac via WhisperKit (Apple Silicon optimized)</li>
+      <li>Translation uses Apple's on-device Translation framework (macOS 15+) or a user-configured LibreTranslate instance</li>
+      <li>Brand presets and settings are stored locally via UserDefaults</li>
+      <li>FCPXML files are generated and stored in your local temporary directory</li>
+    </ul>
+
+    <h2>Network access</h2>
+    <p>DropType may connect to the internet for:</p>
+    <ul>
+      <li>Downloading WhisperKit transcription models on first use (from Hugging Face / Argmax)</li>
+      <li>In-app purchase verification via Apple's StoreKit (handled by the operating system)</li>
+      <li>LibreTranslate API calls, only if you manually configure a translation endpoint (macOS 13-14 fallback)</li>
+    </ul>
+    <p>No audio, text, or personal data is transmitted during these connections.</p>
+
+    <h2>Third-party services</h2>
+    <p>DropType uses Apple's StoreKit 2 for in-app purchases. Purchase transactions are handled entirely by Apple and governed by <a href="https://www.apple.com/legal/privacy/">Apple's Privacy Policy</a>.</p>
+
+    <h2>Children's privacy</h2>
+    <p>DropType does not collect any data from any users, including children under 13.</p>
+
+    <h2>Changes to this policy</h2>
+    <p>If we ever change this policy, we'll update this page and the "Last updated" date above. Since we don't collect data, there's not much to change.</p>
+
+    <h2>Contact</h2>
+    <p>Questions? Email <a href="mailto:hello@droptype.app">hello@droptype.app</a>.</p>
+  </div>
+
+  <footer>
+    <div class="footer-copy">&copy; 2026 DropType. All rights reserved.</div>
+  </footer>
+</body>
+</html>
